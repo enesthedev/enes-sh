@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p align="center">
+  <img src=".github/assets/logo.svg" alt="enes.sh logo" width="160">
+</p>
 
-## Getting Started
+<h1 align="center">enes.sh</h1>
 
-First, run the development server:
+<p align="center">
+  Source for enes.sh, a personal site for writing in English and Turkish.
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#tech-stack">Tech stack</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#writing-thoughts">Writing thoughts</a> ·
+  <a href="#project-structure">Project structure</a>
+</p>
+
+enes.sh is a Next.js App Router site. Posts, called thoughts, are MDX files in the repository. The home page lists the thoughts for the current language with their title and date.
+
+## Features
+
+- **Thoughts written in MDX.** Each post is an `.mdx` file that exports its own `metadata` (title, date, description).
+- **Two languages.** English (`en`, default) and Turkish (`tr`) through `next-intl`. The default language has no URL prefix; Turkish lives under `/tr`.
+- **Per-language content.** Thoughts are read from `docs/thoughts/<locale>/`, so each language has its own posts.
+- **Translated UI strings** in `app/features/localization/messages/en.json` and `tr.json`.
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Framework | Next.js 15 (App Router), React 19, TypeScript |
+| Content | MDX via `@next/mdx`, `@mdx-js/loader`, `@mdx-js/react` |
+| Localization | `next-intl` 4 |
+| Styling | Tailwind CSS 4, shadcn/ui config (new-york, neutral), `lucide-react` icons |
+| Tooling | ESLint, Husky, commitlint (Conventional Commits) |
+| Package manager | Bun (`bun.lockb`) |
+
+## Getting started
+
+Install dependencies:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
+```
+
+Start the development server on [http://localhost:3000](http://localhost:3000):
+
+```bash
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Other scripts from `package.json`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+|---|---|
+| `bun run build` | Production build |
+| `bun run start` | Serve the production build |
+| `bun run lint` | Run ESLint through `next lint` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`bun install` also runs `husky` (the `prepare` script). The pre-commit hook runs `bun test`. Commit messages follow Conventional Commits (`commitlint.config.ts`).
 
-## Learn More
+## Writing thoughts
 
-To learn more about Next.js, take a look at the following resources:
+Add an MDX file per language under `docs/thoughts/`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+docs/thoughts/en/my-post.mdx
+docs/thoughts/tr/my-post.mdx
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The file name becomes the slug. Every file must export `metadata`, or the build throws an error:
 
-## Deploy on Vercel
+```mdx
+export const metadata = {
+  title: "My post",
+  date: "2025.01.31",
+  description: "One line about the post.",
+}
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# My post
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project structure
+
+```
+app/
+  [locale]/            Localized layout and home page
+  features/
+    localization/      next-intl routing, request config, messages
+    mdx/               MDX loader for files under docs/
+    thought/           Thought type and getAllThoughts
+  utils/cn.ts          Class name helper
+docs/thoughts/         MDX posts, one folder per locale
+middleware.ts          next-intl locale middleware
+mdx-components.tsx     MDX component mapping
+```
